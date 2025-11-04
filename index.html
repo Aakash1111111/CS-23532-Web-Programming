@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building Material Inventory Management System</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+  }
+  h3 {
+    color: #333;
+  }
+  label {
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 5px;
+  }
+  input, select, button {
+    padding: 8px;
+    width: 200px;
+    margin-bottom: 10px;
+  }
+  button {
+    background-color: rgb(76, 175, 80);
+    color: white;
+    border: none;
+    cursor: pointer;
+  }
+  button:hover {
+    opacity: 0.9;
+  }
+  #error-message {
+    color: red;
+    margin-bottom: 10px;
+    min-height: 18px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+  th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+
+<h3>Building Material Inventory</h3>
+
+<div id="error-message"></div>
+
+<label for="materialName">Material Name</label>
+<input type="text" id="materialName" placeholder="Enter material name">
+
+<label for="category">Material Category</label>
+<select id="category">
+  <option value="">Select category</option>
+  <option value="Cement">Cement</option>
+  <option value="Steel">Steel</option>
+  <option value="Wood">Wood</option>
+</select>
+
+<label for="quantity">Quantity</label>
+<input type="number" id="quantity" placeholder="Enter quantity">
+
+<label for="supplierName">Supplier Name</label>
+<input type="text" id="supplierName" placeholder="Enter supplier name">
+
+<label for="costPerUnit">Cost Per Unit</label>
+<input type="number" id="costPerUnit" placeholder="Enter cost per unit">
+
+<button type="button" id="addMaterialBtn">Submit Material</button>
+
+<h4>Total Products: <span id="totalProducts">0</span></h4>
+<h4>Most Expensive Material: <span id="mostExpensive">None</span></h4>
+
+<table id="materialTable">
+  <thead>
+    <tr>
+      <th>Material Name</th>
+      <th>Category</th>
+      <th>Quantity</th>
+      <th>Supplier</th>
+      <th>Cost Per Unit</th>
+      <th>Total Cost</th>
+    </tr>
+  </thead>
+  <tbody>
+  </tbody>
+</table>
+
+<script>
+  const materialTableBody = document.querySelector('#materialTable tbody');
+  const errorMessage = document.getElementById('error-message');
+  const totalProductsSpan = document.getElementById('totalProducts');
+  const mostExpensiveSpan = document.getElementById('mostExpensive');
+
+  let materials = [];
+
+  document.getElementById('addMaterialBtn').addEventListener('click', () => {
+    const name = document.getElementById('materialName').value.trim();
+    const category = document.getElementById('category').value;
+    const quantity = document.getElementById('quantity').value.trim();
+    const supplier = document.getElementById('supplierName').value.trim();
+    const costPerUnit = document.getElementById('costPerUnit').value.trim();
+
+    // Validation
+    if (!name || !category || !quantity || !supplier || !costPerUnit) {
+      errorMessage.textContent = 'Please fill out all fields!';
+      return;
+    }
+
+    errorMessage.textContent = '';
+
+    const totalCost = quantity * costPerUnit;
+
+    const material = { name, category, quantity, supplier, costPerUnit, totalCost };
+    materials.push(material);
+
+    renderTable();
+    updateSummary();
+    clearFields();
+  });
+
+  function renderTable() {
+    materialTableBody.innerHTML = '';
+    materials.forEach(mat => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${mat.name}</td>
+        <td>${mat.category}</td>
+        <td>${mat.quantity}</td>
+        <td>${mat.supplier}</td>
+        <td>${mat.costPerUnit}</td>
+        <td>${mat.totalCost}</td>
+      `;
+      materialTableBody.appendChild(row);
+    });
+  }
+
+  function updateSummary() {
+    totalProductsSpan.textContent = materials.length;
+
+    if (materials.length === 0) {
+      mostExpensiveSpan.textContent = 'None';
+      return;
+    }
+
+    let maxCostMaterial = materials[0];
+    materials.forEach(mat => {
+      if (mat.costPerUnit > maxCostMaterial.costPerUnit) {
+        maxCostMaterial = mat;
+      }
+    });
+
+    mostExpensiveSpan.textContent = maxCostMaterial.name;
+  }
+
+  function clearFields() {
+    document.getElementById('materialName').value = '';
+    document.getElementById('category').value = '';
+    document.getElementById('quantity').value = '';
+    document.getElementById('supplierName').value = '';
+    document.getElementById('costPerUnit').value = '';
+  }
+</script>
+
+</body>
+</html>
